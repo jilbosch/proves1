@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan de activación cerebral</title>
+<style>
+  :root {
+    --green: #3b7d68;
+    --green-soft: #dcebe6;
+    --ink: #2b2745;
+    --muted: #7c7a95;
+    --orange: #ff9f0a;
+    --orange-soft: #fde9cc;
+    --peach: #f8d9d2;
+    --line: #dcdbe8;
+    --bg: #ffffff;
+    --panel: #f5f7fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    max-width: 480px;
+    margin: 0 auto;
+    padding-bottom: 40px;
+  }
+
+  /* Barra superior con cuenta atrás */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 16px;
+    background: #fff;
+    border-bottom: 2px solid #ececf2;
+  }
+  .topbar .offer { font-size: 15px; line-height: 1.3; text-align: center; }
+  .topbar .offer b { color: var(--green); font-weight: 400; }
+  .timer { display: block; font-size: 34px; font-weight: 800; text-align: left; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .btn {
+    background: var(--green); color: #fff; border: 0; cursor: pointer;
+    font-family: inherit; font-weight: 800; font-size: 18px; line-height: 1; letter-spacing: .3px; text-transform: uppercase;
+    padding: 20px 22px; border-radius: 16px; flex: 0 0 auto;
+  }
+  .btn:active { transform: scale(.98); }
+
+  /* Comparativa Ahora / Objetivo */
+  .compare { background: var(--panel); border-radius: 20px 20px 0 0; margin-top: 10px; padding-top: 20px; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+  .tabs > div { display: flex; justify-content: center; position: relative; }
+  .tabs > div:first-child::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 2px; background: var(--line); }
+  .pill { padding: 14px 32px; border-radius: 18px; font-weight: 700; font-size: 18px; }
+  .pill.now { background: var(--peach); }
+  .pill.goal { background: var(--green); color: #fff; }
+  .kids { display: grid; grid-template-columns: 1fr 1fr; position: relative; padding-top: 10px; overflow: hidden; }
+  .kids svg { width: 100%; height: auto; display: block; }
+  .kids { align-items: end; }
+  .kids svg.chevrons { position: absolute; height: 55%;  left: 50%; top: 40%; transform: translateX(-50%); width: 34%; opacity: .9; pointer-events: none; }
+
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; background: #fff; }
+  .col { padding: 0 38px 0 38px; }
+  .col + .col { border-left: 2px solid var(--line); }
+  .metric { padding: 28px 0 22px; border-bottom: 2px solid var(--line); }
+  .metric:last-child { border-bottom: 0; }
+  .metric h3 { font-size: 22px; line-height: 1.2; font-weight: 800; }
+  .metric p { font-size: 20px; margin-top: 6px; }
+  .slider { position: relative; height: 12px; border-radius: 8px; margin: 22px 0 6px; }
+  .slider.now { background: var(--orange-soft); }
+  .slider.goal { background: #dde7e4; }
+  .slider i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; }
+  .slider.now i { background: var(--orange); width: 33%; }
+  .slider.goal i { background: var(--green); width: 85%; }
+  .slider b { position: absolute; top: 50%; width: 30px; height: 30px; border-radius: 50%; background: #fff; transform: translate(-50%, -50%); border: 5px solid; }
+  .slider.now b { left: 33%; border-color: var(--orange); }
+  .slider.goal b { left: 85%; border-color: var(--green); }
+  .bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 18px; }
+  .bars span { height: 12px; border-radius: 6px; }
+  .bars.now span { background: var(--orange-soft); }
+  .bars.now span:first-child { background: var(--orange); }
+  .bars.goal span { background: var(--green); }
+
+  /* Titular */
+  .headline { text-align: center; font-size: 38px; line-height: 1.2; font-weight: 800; padding: 56px 20px 30px; }
+  .headline em { font-style: normal; color: var(--green); }
+
+  .focus { display: grid; grid-template-columns: 1fr 1fr; padding: 0 16px; }
+  .focus > div { display: flex; align-items: center; gap: 14px; padding: 6px 12px; }
+  .focus > div + div { border-left: 2px solid var(--line); }
+  .focus small { display: block; color: var(--muted); font-size: 20px; }
+  .focus strong { font-size: 22px; line-height: 1.25; }
+  .focus svg { flex: 0 0 auto; width: 56px; height: 56px; }
+
+  /* Planes */
+  .plans { padding: 34px 20px 0; display: grid; gap: 16px; }
+  .plan {
+    position: relative; display: flex; align-items: center; gap: 16px;
+    border: 3px solid var(--line); border-radius: 28px; padding: 26px 22px; cursor: pointer;
+  }
+  .plan input { position: absolute; opacity: 0; }
+  .radio { width: 44px; height: 44px; border-radius: 50%; border: 4px solid var(--line); flex: 0 0 auto; }
+  .plan input:checked ~ .radio { border-color: var(--green); background: radial-gradient(var(--green) 45%, transparent 48%); }
+  .plan:has(input:checked) { border-color: var(--green); }
+  .plan .name { font-weight: 700; font-size: 22px; color: #6c6a8d; text-transform: uppercase; flex: 1; }
+  .plan .name small { display: block; font-size: 14px; text-transform: none; font-weight: 500; margin-top: 4px; }
+  .price { background: #ececf4; padding: 8px 18px; border-radius: 18px 4px 4px 18px; text-align: right; }
+  .price b { font-size: 40px; }
+  .price span { font-size: 18px; color: var(--muted); }
+  .badge { position: absolute; top: -14px; left: 70px; background: var(--green); color: #fff; font-size: 13px; font-weight: 800; padding: 4px 12px; border-radius: 10px; }
+  .cta { display: block; width: calc(100% - 40px); margin: 28px 20px 0; padding: 22px; font-size: 20px; }
+  .legal { text-align: center; color: var(--muted); font-size: 12px; padding: 20px 28px 0; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="offer">
+    <b>60%</b> de descuento reservado durante:
+    <span class="timer" id="timer">10:00</span>
+  </div>
+  <button class="btn" onclick="document.getElementById('plans').scrollIntoView({behavior:'smooth'})">Obtener mi plan</button>
+</header>
+
+<section class="compare">
+  <div class="tabs">
+    <div><span class="pill now">Ahora</span></div>
+    <div><span class="pill goal">Objetivo</span></div>
+  </div>
+
+  <div class="kids">
+    <!-- Niña llorando (ilustración) -->
+    <svg viewBox="0 0 200 300" aria-label="Niña llorando">
+      <path d="M40 140 Q100 100 160 140 L175 230 L25 230Z" fill="#e8c88a" opacity="0"/>
+      <rect x="50" y="170" width="100" height="70" rx="18" fill="#a9acb0"/>
+      <rect x="55" y="235" width="40" height="55" rx="8" fill="#9fc3df"/>
+      <rect x="105" y="235" width="40" height="55" rx="8" fill="#9fc3df"/>
+      <path d="M62 80 Q100 20 142 80 L150 150 L50 150Z" fill="#e6c27a"/>
+      <circle cx="100" cy="100" r="42" fill="#fbdcc6"/>
+      <path d="M78 92 l14 4 M122 92 l-14 4" stroke="#6b4a3a" stroke-width="4" stroke-linecap="round"/>
+      <path d="M78 104 q7 -4 14 0 M108 104 q7 -4 14 0" stroke="#6b4a3a" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <ellipse cx="100" cy="128" rx="13" ry="10" fill="#b83a3a"/>
+      <rect x="92" y="122" width="16" height="5" rx="2" fill="#fff"/>
+      <circle cx="82" cy="116" r="3" fill="#8ec5f0"/><circle cx="118" cy="116" r="3" fill="#8ec5f0"/>
+    </svg>
+    <!-- Niña sonriendo -->
+    <svg viewBox="0 0 200 300" aria-label="Niña sonriendo">
+      <rect x="50" y="170" width="100" height="70" rx="18" fill="#a9acb0"/>
+      <rect x="55" y="235" width="40" height="55" rx="8" fill="#9fc3df"/>
+      <rect x="105" y="235" width="40" height="55" rx="8" fill="#9fc3df"/>
+      <path d="M62 80 Q100 20 142 80 L150 150 L50 150Z" fill="#e6c27a"/>
+      <circle cx="100" cy="100" r="42" fill="#fbdcc6"/>
+      <circle cx="85" cy="98" r="4" fill="#4a3a30"/><circle cx="115" cy="98" r="4" fill="#4a3a30"/>
+      <path d="M82 118 Q100 134 118 118" stroke="#b83a3a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </svg>
+    <svg class="chevrons" viewBox="0 0 120 200" fill="none" stroke="#c9ddd6" stroke-width="9" stroke-linecap="round">
+      <path d="M10 10 Q60 60 60 100 Q60 150 10 190"/><path d="M40 10 Q90 60 90 100 Q90 150 40 190"/>
+      <path d="M70 10 Q115 60 115 100 Q115 150 70 190"/>
+    </svg>
+  </div>
+
+  <div class="metrics">
+    <div class="col">
+      <div class="metric"><h3>Agilidad cerebral</h3><p>En desarrollo</p></div>
+      <div class="metric"><h3>Regulación emocional</h3><p>Reactiva</p><div class="slider now"><i></i><b></b></div></div>
+      <div class="metric"><h3>Capacidad de Concentración</h3><p>Dispersa</p><div class="bars now"><span></span><span></span><span></span></div></div>
+    </div>
+    <div class="col">
+      <div class="metric"><h3>Agilidad cerebral</h3><p>Flexible</p></div>
+      <div class="metric"><h3>Regulación emocional</h3><p>Adaptativa</p><div class="slider goal"><i></i><b></b></div></div>
+      <div class="metric"><h3>Capacidad de Concentración</h3><p>Mejorada</p><div class="bars goal"><span></span><span></span><span></span></div></div>
+    </div>
+  </div>
+</section>
+
+<h1 class="headline">¡Los <em>ejercicios de activación cerebral</em> de su hija ya están listos!</h1>
+
+<section class="focus">
+  <div>
+    <svg viewBox="0 0 64 64"><path d="M10 34c0-14 10-24 24-24s20 9 20 22c0 6-3 9-6 11v9H28v-6h-8c-6 0-10-4-10-12z" fill="#3b7d68"/><path d="M30 24a8 8 0 1 1 6 12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+    <span><small>Desafío principal:</small><strong>Comportamiento y concentración</strong></span>
+  </div>
+  <div>
+    <svg viewBox="0 0 64 64" fill="none" stroke="#3b7d68" stroke-width="4" stroke-linecap="round"><path d="M32 8v48M32 14c-6-6-16-2-16 6-6 2-6 12 0 14-2 8 6 14 12 10M32 14c6-6 16-2 16 6 6 2 6 12 0 14 2 8-6 14-12 10"/></svg>
+    <span><small>Enfoque del plan:</small><strong>Agilidad mental</strong></span>
+  </div>
+</section>
+
+<section class="plans" id="plans">
+  <label class="plan">
+    <input type="radio" name="plan" checked><span class="radio"></span>
+    <span class="name">Plan de 12 semanas<small>Mejor valor</small></span>
+    <span class="price"><span>€</span><b>0,35</b><span>/día</span></span>
+    <span class="badge">MÁS POPULAR</span>
+  </label>
+  <label class="plan">
+    <input type="radio" name="plan"><span class="radio"></span>
+    <span class="name">Plan de 4 semanas</span>
+    <span class="price"><span>€</span><b>0,60</b><span>/día</span></span>
+  </label>
+  <label class="plan">
+    <input type="radio" name="plan"><span class="radio"></span>
+    <span class="name">Plan de 1 semana</span>
+    <span class="price"><span>€</span><b>1,10</b><span>/día</span></span>
+  </label>
+</section>
+
+<button class="btn cta">Obtener mi plan</button>
+<p class="legal">Maqueta de demostración. Los precios y resultados mostrados son ficticios.</p>
+
+<script>
+  // Cuenta atrás de 10:00 que se reinicia al recargar
+  let left = 10 * 60;
+  const el = document.getElementById('timer');
+  const fmt = n => String(n).padStart(2, '0');
+  const tick = () => {
+    el.textContent = fmt(Math.floor(left / 60)) + ':' + fmt(left % 60);
+    if (left > 0) left--;
+  };
+  tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>
