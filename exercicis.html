@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ejercicios de hoy</title>
+<style>
+  :root { --green:#3b7d68; --green-soft:#dcebe6; --ink:#2b2745; --muted:#7c7a95; --line:#dcdbe8; --panel:#f5f7fa; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:#fff; max-width:480px; margin:0 auto; padding-bottom:40px; }
+  header { display:flex; align-items:center; gap:12px; padding:16px; border-bottom:2px solid #ececf2; }
+  header a { color:var(--green); font-size:26px; text-decoration:none; line-height:1; }
+  header h1 { font-size:20px; }
+  .hello { padding:24px 20px 8px; }
+  .hello p { color:var(--muted); font-size:15px; }
+  .hello h2 { font-size:26px; line-height:1.25; margin-top:6px; }
+  .hello input { font:inherit; border:2px solid var(--line); border-radius:12px; padding:8px 12px; width:100%; margin-top:12px; font-size:16px; }
+  .days { display:flex; gap:10px; padding:16px 20px; overflow-x:auto; }
+  .day { flex:0 0 auto; border:3px solid var(--line); background:#fff; border-radius:18px; padding:10px 16px; font-family:inherit; font-weight:700; font-size:15px; color:var(--muted); cursor:pointer; text-align:center; }
+  .day.on { border-color:var(--green); color:var(--green); background:var(--green-soft); }
+  .day.done::after { content:" ✓"; }
+  .card { margin:4px 20px 0; background:var(--panel); border-radius:24px; padding:24px 20px; }
+  .tag { display:inline-block; background:var(--green); color:#fff; font-size:12px; font-weight:800; padding:4px 12px; border-radius:10px; letter-spacing:.4px; }
+  .card h3 { font-size:28px; margin:12px 0 6px; }
+  .card .intro { color:var(--muted); font-size:15px; line-height:1.45; }
+  ol { margin:18px 0 0 0; padding-left:0; list-style:none; counter-reset:s; display:grid; gap:14px; }
+  ol li { counter-increment:s; display:flex; gap:12px; font-size:16px; line-height:1.45; }
+  ol li::before { content:counter(s); flex:0 0 30px; height:30px; border-radius:50%; background:var(--green); color:#fff; font-weight:800; display:grid; place-items:center; font-size:15px; }
+  .box { margin-top:14px; background:#fff; border-radius:16px; padding:14px 16px; font-size:15px; line-height:1.45; }
+  .box b { display:block; color:var(--green); margin-bottom:2px; }
+  .levels { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  .btn { display:block; width:calc(100% - 40px); margin:22px 20px 0; padding:20px; border:0; border-radius:16px; background:var(--green); color:#fff; font-family:inherit; font-weight:800; font-size:18px; text-transform:uppercase; cursor:pointer; }
+  .btn.ghost { background:#fff; color:var(--green); border:3px solid var(--green); }
+  .timer { text-align:center; font-size:44px; font-weight:800; margin-top:20px; font-variant-numeric:tabular-nums; }
+  .goal { margin:26px 20px 0; text-align:center; color:var(--muted); font-size:14px; line-height:1.5; }
+</style>
+</head>
+<body>
+<header><a href="index.html" aria-label="Volver">←</a><h1>Ejercicios de hoy</h1></header>
+
+<section class="hello">
+  <p>Ejercicios de 5 minutos</p>
+  <h2>Ejercicios de <span id="who">su hija</span></h2>
+  <input id="name" placeholder="Nombre de tu hija (opcional)" autocomplete="off">
+</section>
+
+<div class="days" id="days"></div>
+<article class="card" id="card"></article>
+
+<div class="timer" id="timer" hidden>02:00</div>
+<button class="btn" id="start">Empezar (2 min)</button>
+<button class="btn ghost" id="done">Marcar como hecho</button>
+
+<p class="goal">Con solo unos minutos de práctica diaria, ayuda a tu hija a estar más tranquila, resiliente y flexible — un momento a la vez.</p>
+
+<script>
+const games = [
+  { name:"Estatuas de colores", intro:"Solo necesitas un poco de espacio cerca de cosas de colores que ya haya en la habitación.",
+    steps:["Di un color y pide a tu hija que busque algo de ese color. Que lo toque y mantenga un pie en el aire. Cuenta en voz alta con los dedos para marcar el tiempo de la postura.",
+           "Di otro color para la siguiente ronda. Misma regla, pero cambiando de pie con cada nuevo color.",
+           "En la última ronda, deja que tu hija diga los colores. Tú buscas y tocas los objetos, levantando un pie para cada postura y cambiándolo antes del siguiente color."],
+    look:"Fíjate en el pie que baja al terminar la cuenta y en el otro que se levanta con el siguiente color.",
+    easy:"Elige colores de objetos cercanos y deja tiempo entre turnos para volver a poner ambos pies en el suelo.",
+    hard:"Elige colores de objetos más separados por la habitación y mantén la misma postura y el cambio de pie." },
+  { name:"Respiración del globo", intro:"Un juego para bajar el ritmo cuando las emociones suben. No hace falta ningún material.",
+    steps:["Siéntate frente a tu hija e imaginad que tenéis un globo en la barriga.",
+           "Inspirad por la nariz contando hasta 3 mientras el globo se infla; las manos suben sobre la barriga.",
+           "Soltad el aire despacio por la boca contando hasta 4, como si el globo se desinflara.",
+           "Repetid 5 veces. Después, deja que sea ella quien marque el ritmo."],
+    look:"Si los hombros bajan y el ritmo se hace más lento con cada vuelta.",
+    easy:"Haced solo 3 vueltas y poned un peluche sobre la barriga para verlo subir y bajar.",
+    hard:"Alargad la espiración a 6 y probad con los ojos cerrados." },
+  { name:"Dilo al revés", intro:"Un reto corto de atención y flexibilidad mental.",
+    steps:["Dile una orden sencilla: «toca la nariz». Ella hace lo contrario: «toca el pie».",
+           "Cambia a otras parejas: arriba/abajo, de pie/sentada, rápido/lento.",
+           "Intercambiad papeles: ahora da ella las órdenes y tú haces lo contrario."],
+    look:"El momento de pausa antes de responder: ahí es donde se entrena el autocontrol.",
+    easy:"Usa solo dos órdenes y repítelas varias veces.",
+    hard:"Mezcla órdenes nuevas cada vez y acelera poco a poco." }
+];
+const done = JSON.parse(localStorage.getItem('done') || '[]');
+let cur = 0, iv = null;
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+function render() {
+  $('days').innerHTML = games.map((g,i) =>
+    `<button class="day ${i===cur?'on':''} ${done.includes(i)?'done':''}" data-i="${i}">Día ${i+1}</button>`).join('');
+  const g = games[cur];
+  $('card').innerHTML = `<span class="tag">UN JUEGO DE DOS MINUTOS</span><h3>${esc(g.name)}</h3><p class="intro">${esc(g.intro)}</p>
+    <ol>${g.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+    <div class="box"><b>En qué fijarte</b>${esc(g.look)}</div>
+    <div class="levels"><div class="box"><b>Más fácil</b>${esc(g.easy)}</div><div class="box"><b>Más difícil</b>${esc(g.hard)}</div></div>`;
+  $('done').textContent = done.includes(cur) ? 'Hecho ✓ (deshacer)' : 'Marcar como hecho';
+}
+$('days').onclick = e => { const b = e.target.closest('.day'); if (b) { cur = +b.dataset.i; stop(); render(); } };
+$('done').onclick = () => {
+  const k = done.indexOf(cur); k < 0 ? done.push(cur) : done.splice(k,1);
+  localStorage.setItem('done', JSON.stringify(done)); render();
+};
+function stop() { clearInterval(iv); iv = null; $('timer').hidden = true; $('start').textContent = 'Empezar (2 min)'; }
+$('start').onclick = () => {
+  if (iv) return stop();
+  let left = 120; $('timer').hidden = false; $('start').textContent = 'Parar';
+  const t = () => { $('timer').textContent = String(Math.floor(left/60)).padStart(2,'0') + ':' + String(left%60).padStart(2,'0');
+    if (left-- <= 0) { stop(); } };
+  t(); iv = setInterval(t, 1000);
+};
+$('name').value = localStorage.getItem('name') || '';
+$('who').textContent = $('name').value || 'su hija';
+$('name').oninput = e => { localStorage.setItem('name', e.target.value); $('who').textContent = e.target.value || 'su hija'; };
+render();
+</script>
+</body>
+</html>
