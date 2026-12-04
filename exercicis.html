@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
+<script>if(!sessionStorage.getItem("auth"))location.replace("login.html");</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ejercicios de hoy</title>
@@ -36,7 +37,7 @@
 </style>
 </head>
 <body>
-<header><a href="index.html" aria-label="Volver">←</a><h1>Ejercicios de hoy</h1></header>
+<header><a href="index.html" aria-label="Volver">←</a><h1 style="flex:1">Ejercicios de hoy</h1><button id="out" style="border:0;background:none;color:#3b7d68;font:inherit;font-weight:700;cursor:pointer">Salir</button></header>
 
 <section class="hello">
   <p>Ejercicios de 5 minutos</p>
@@ -137,6 +138,7 @@ $('start').onclick = () => {
 $('name').value = localStorage.getItem('name') || '';
 $('who').textContent = $('name').value || 'su hija';
 $('name').oninput = e => { localStorage.setItem('name', e.target.value); $('who').textContent = e.target.value || 'su hija'; };
+$('out').onclick = () => { sessionStorage.removeItem('auth'); location.href = 'login.html'; };
 render();
 </script>
 </body>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acceder</title>
+<style>
+  :root { --green:#3b7d68; --green-soft:#dcebe6; --ink:#2b2745; --muted:#7c7a95; --line:#dcdbe8; --panel:#f5f7fa; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:#fff; max-width:480px; margin:0 auto; padding:48px 24px; }
+  h1 { font-size:30px; line-height:1.2; }
+  h1 em { font-style:normal; color:var(--green); }
+  p.sub { color:var(--muted); margin:10px 0 28px; line-height:1.45; }
+  label { display:block; font-weight:700; font-size:15px; margin:16px 0 6px; }
+  input { width:100%; font:inherit; font-size:17px; border:3px solid var(--line); border-radius:16px; padding:16px; }
+  input:focus { outline:0; border-color:var(--green); }
+  button { width:100%; margin-top:24px; padding:20px; border:0; border-radius:16px; background:var(--green); color:#fff; font-family:inherit; font-weight:800; font-size:18px; text-transform:uppercase; cursor:pointer; }
+  .err { color:#c0392b; font-size:14px; margin-top:12px; min-height:20px; }
+  .demo { margin-top:28px; background:var(--panel); border-radius:16px; padding:14px 16px; font-size:14px; line-height:1.6; }
+  .demo b { color:var(--green); }
+  .demo code { background:#fff; padding:2px 8px; border-radius:8px; border:1px solid var(--line); }
+  a { color:var(--green); }
+</style>
+</head>
+<body>
+<h1>Accede a los <em>ejercicios</em> de tu hija</h1>
+<p class="sub">Inicia sesión para ver tu plan de activación cerebral.</p>
+
+<form id="f">
+  <label for="u">Usuario</label>
+  <input id="u" autocomplete="username" autocapitalize="none" required>
+  <label for="p">Contraseña</label>
+  <input id="p" type="password" autocomplete="current-password" required>
+  <div class="err" id="err" role="alert"></div>
+  <button>Entrar</button>
+</form>
+
+<div class="demo">
+  <b>Cuenta de demostración</b><br>
+  Usuario: <code>demo</code><br>
+  Contraseña: <code>Demo1234</code>
+</div>
+<p class="sub" style="margin-top:20px;font-size:12px">Es una demo: el acceso se comprueba en el navegador y no es seguridad real. <a href="index.html">Volver</a></p>
+
+<script>
+  const USERS = { demo: 'Demo1234' };   // solo para la demo
+  if (sessionStorage.getItem('auth')) location.replace('exercicis.html');
+  document.getElementById('f').onsubmit = e => {
+    e.preventDefault();
+    const u = document.getElementById('u').value.trim().toLowerCase();
+    const p = document.getElementById('p').value;
+    if (USERS[u] && USERS[u] === p) {
+      sessionStorage.setItem('auth', u);
+      location.href = 'exercicis.html';
+    } else {
+      document.getElementById('err').textContent = 'Usuario o contraseña incorrectos.';
+    }
+  };
+</script>
+</body>
+</html>
