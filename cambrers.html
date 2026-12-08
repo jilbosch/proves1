@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cambrers i avisos per WhatsApp</title>
+<meta name="claude:search" content="Eina senzilla en català per gestionar una llista de cambrers amb prioritat de 10 a 0, nivell i disponibilitat. Permet escriure la vestimenta i els serveis i generar missatges de WhatsApp per a l'administrador, per a cada cambrer o per copiar a un grup. Estil net amb capçalera verda, similar a una llibreta de contactes.">
 <style>
   *{box-sizing:border-box}
   body{font-family:system-ui,sans-serif;margin:0;background:#f4f5f7;color:#1c1e21}
@@ -85,9 +86,10 @@
 </main>
 <script>
 const KEY='cambrers_v1';
-let S=JSON.parse(localStorage.getItem(KEY)||'null')||{admin:'',camisa:'',pantalons:'',sabates:'',serveis:'',cambrers:[]};
+let S=null;try{S=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+S=S||{admin:'',camisa:'',pantalons:'',sabates:'',serveis:'',cambrers:[]};
 const $=id=>document.getElementById(id);
-const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const num=t=>String(t||'').replace(/\D/g,'');
 const clamp=v=>Math.max(0,Math.min(10,parseInt(v)||0));
 const wa=(tel,txt)=>`https://wa.me/${num(tel)}?text=${encodeURIComponent(txt)}`;
