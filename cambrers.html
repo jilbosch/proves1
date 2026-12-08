@@ -75,6 +75,8 @@
   <pre id="previ"></pre>
   <div class="tools">
     <a class="btn" id="aAdmin" target="_blank" rel="noopener">Enviar llista i vestimenta a l'administrador</a>
+    <button id="copiaGrup">Copiar missatge per al grup</button>
+    <small id="copiat"></small>
   </div>
   <h2 style="margin-top:14px">Avisar cada cambrer disponible</h2>
   <div id="avisos"></div>
@@ -121,6 +123,16 @@ function pinta(){
     <td><button class="del" data-del="${c.i}">×</button></td></tr>`).join('');
   actualitza();
 }
+function missatgeGrup(){
+  return `Hola a tothom!\n${serveisTxt()}\n${vestimenta()}\nSi us plau, confirmeu la vostra assist\u00e8ncia.`.replace(/\n\n/g,'\n');
+}
+$('copiaGrup').onclick=async()=>{
+  const t=missatgeGrup();
+  try{await navigator.clipboard.writeText(t);}
+  catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}
+  $('copiat').textContent='Copiat! Enganxa'l al grup de WhatsApp.';
+  setTimeout(()=>$('copiat').textContent='',3000);
+};
 function actualitza(){
   $('previ').textContent=missatgeAdmin();
   $('aAdmin').href=S.admin?wa(S.admin,missatgeAdmin()):'#';
