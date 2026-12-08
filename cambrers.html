@@ -4,27 +4,31 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cambrers i avisos per WhatsApp</title>
-<meta name="claude:search" content="Eina senzilla en català per gestionar una llista de cambrers amb prioritat de 10 a 0, nivell i disponibilitat. Permet escriure la vestimenta i els serveis i generar missatges de WhatsApp per a l'administrador, per a cada cambrer o per copiar a un grup. Estil net amb capçalera verda, similar a una llibreta de contactes.">
+<meta name="claude:search" content="Eina senzilla en català per organitzar serveis d'hostaleria: cada servei té lloc, ubicació, data, hora, vestimenta i nombre de cambrers necessaris. La llista de cambrers té prioritat de 10 a 0, nivell i disponibilitat, i la pàgina convoca els de més prioritat i genera missatges de WhatsApp. Estil net amb capçalera verda, similar a una agenda de contactes.">
 <style>
   *{box-sizing:border-box}
   body{font-family:system-ui,sans-serif;margin:0;background:#f4f5f7;color:#1c1e21}
   header{background:#128c7e;color:#fff;padding:14px 18px;font-size:18px;font-weight:600}
-  main{max-width:900px;margin:0 auto;padding:14px}
+  main{max-width:940px;margin:0 auto;padding:14px}
   section{background:#fff;border-radius:10px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px #0001}
   h2{margin:0 0 10px;font-size:16px}
+  h3{margin:0 0 6px;font-size:15px}
   label{display:block;font-size:13px;color:#555;margin:8px 0 3px}
   input,textarea,select{width:100%;padding:8px;border:1px solid #ccd;border-radius:6px;font:inherit}
-  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
   button,a.btn{background:#128c7e;color:#fff;border:0;border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
   button.sec{background:#e4e6eb;color:#222}
   button.del{background:#c0392b}
+  a.btn.small,button.small{padding:4px 9px;font-size:13px}
   table{width:100%;border-collapse:collapse;font-size:14px}
-  th,td{padding:6px;border-bottom:1px solid #eee;text-align:left}
-  td input{padding:4px}
-  .pri{font-weight:700;font-size:16px;text-align:center}
+  th,td{padding:6px;border-bottom:1px solid #eee;text-align:left;vertical-align:middle}
+  td input,td select{padding:4px}
   .off{opacity:.45}
+  .card{border:1px solid #dde;border-radius:8px;padding:12px;margin-bottom:12px;background:#fafbfc}
+  .conv{margin-top:10px}
+  .ok{color:#0a7d3b;font-weight:600}.warn{color:#b9770e;font-weight:600}
   pre{background:#f0f2f5;padding:10px;border-radius:6px;white-space:pre-wrap;font-size:13px}
-  .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
   small{color:#666}
 </style>
 </head>
@@ -39,22 +43,7 @@
 </section>
 
 <section>
-  <h2>2. Vestimenta</h2>
-  <div class="row">
-    <div><label>Camisa</label><input id="camisa" placeholder="Blanca, màniga llarga"></div>
-    <div><label>Pantalons</label><input id="pantalons" placeholder="Negres"></div>
-    <div><label>Sabates</label><input id="sabates" placeholder="Negres, tancades"></div>
-  </div>
-</section>
-
-<section>
-  <h2>3. Serveis</h2>
-  <label>Un servei per línia (ex.: Dissabte 20:00 - Sopar de gala)</label>
-  <textarea id="serveis" rows="4"></textarea>
-</section>
-
-<section>
-  <h2>4. Cambrers (prioritat 10 = màxima, 0 = mínima)</h2>
+  <h2>2. Cambrers (prioritat 10 = màxima, 0 = mínima)</h2>
   <table>
     <thead><tr><th>Prioritat</th><th>Nom</th><th>Telèfon</th><th>Nivell</th><th>Disponible</th><th></th></tr></thead>
     <tbody id="llista"></tbody>
@@ -68,96 +57,202 @@
     <textarea id="importtext" rows="5" placeholder="Anna Puig; 34600111222; 9; Alt"></textarea>
     <button id="importok" style="margin-top:6px">Importar</button>
   </div>
-  <small>Ordenats per disponibilitat i després per prioritat. Els no disponibles es mostren apagats al final.</small>
+  <small>Ordenats per disponibilitat i després per prioritat. Els no disponibles queden apagats al final.</small>
 </section>
 
 <section>
-  <h2>5. Missatges</h2>
+  <h2>3. Serveis per als clients</h2>
+  <div id="serveis"></div>
+  <button id="afegirServei">+ Afegir servei</button>
+  <p><small>Cada servei convoca els cambrers disponibles de més prioritat. Un mateix cambrer no es convoca a dos serveis el mateix dia. Si un rebutja, passa al següent de la llista.</small></p>
+</section>
+
+<section>
+  <h2>4. Resum per a l'administrador</h2>
   <pre id="previ"></pre>
   <div class="tools">
-    <a class="btn" id="aAdmin" target="_blank" rel="noopener">Enviar llista i vestimenta a l'administrador</a>
-    <button id="copiaGrup">Copiar missatge per al grup</button>
-    <small id="copiat"></small>
+    <a class="btn" id="aAdmin" target="_blank" rel="noopener">Enviar resum a l'administrador</a>
   </div>
-  <h2 style="margin-top:14px">Avisar cada cambrer disponible</h2>
-  <div id="avisos"></div>
 </section>
 
 </main>
 <script>
 const KEY='cambrers_v1';
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
-S=S||{admin:'',camisa:'',pantalons:'',sabates:'',serveis:'',cambrers:[]};
+S=S||{admin:'',cambrers:[],serveis:[]};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function nouServei(o){return Object.assign({id:uid(),nom:'',lloc:'',ubicacio:'',data:'',hora:'',camisa:'',pantalons:'',sabates:'',n:2,estat:{}},o||{});}
+// Migració del format anterior (serveis com a text)
+if(typeof S.serveis==='string'){
+  S.serveis=S.serveis.split('\n').map(s=>s.trim()).filter(Boolean).map(n=>nouServei({nom:n,camisa:S.camisa||'',pantalons:S.pantalons||'',sabates:S.sabates||''}));
+}
+S.serveis=S.serveis||[];S.cambrers=S.cambrers||[];
+S.cambrers.forEach(c=>{if(!c.id)c.id=uid();});
+
 const $=id=>document.getElementById(id);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const num=t=>String(t||'').replace(/\D/g,'');
 const clamp=v=>Math.max(0,Math.min(10,parseInt(v)||0));
 const wa=(tel,txt)=>`https://wa.me/${num(tel)}?text=${encodeURIComponent(txt)}`;
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function ordenats(){
-  return S.cambrers.map((c,i)=>({...c,i})).sort((a,b)=>(b.disp-a.disp)||(b.pri-a.pri)||a.nom.localeCompare(b.nom));
+  return S.cambrers.slice().sort((a,b)=>(b.disp-a.disp)||(b.pri-a.pri)||a.nom.localeCompare(b.nom));
 }
-function vestimenta(){
-  return `Vestimenta:\n- Camisa: ${S.camisa||'-'}\n- Pantalons: ${S.pantalons||'-'}\n- Sabates: ${S.sabates||'-'}`;
+function ubicacioTxt(s){
+  if(s.ubicacio)return s.ubicacio;
+  if(s.lloc)return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.lloc);
+  return '';
 }
-function serveisTxt(){
-  const l=S.serveis.split('\n').map(s=>s.trim()).filter(Boolean);
-  return l.length?'Serveis:\n'+l.map(s=>'- '+s).join('\n'):'';
+function dataTxt(s){return [s.data&&s.data.split('-').reverse().join('/'),s.hora].filter(Boolean).join(' ');}
+function vestTxt(s){return `camisa ${s.camisa||'-'}, pantalons ${s.pantalons||'-'}, sabates ${s.sabates||'-'}`;}
+function serveiTxt(s){
+  return [`Servei: ${s.nom||'(sense nom)'}`,
+    dataTxt(s)&&`Data i hora: ${dataTxt(s)}`,
+    s.lloc&&`Lloc: ${s.lloc}`,
+    ubicacioTxt(s)&&`Ubicació: ${ubicacioTxt(s)}`,
+    `Vestimenta: ${vestTxt(s)}`].filter(Boolean).join('\n');
 }
-function missatgeCambrer(c){
-  return `Hola ${c.nom}!\n${serveisTxt()}\n${vestimenta()}\nSi us plau, confirma la teva assistència.`.replace(/\n\n/g,'\n');
+
+// Assignació per prioritat
+function assigna(){
+  const cands=ordenats().filter(c=>c.disp);
+  const used={};
+  return S.serveis.map(s=>{
+    const k=s.data||'';used[k]=used[k]||new Set();
+    const est=id=>s.estat[id]||'pendent';
+    const fixos=cands.filter(c=>!used[k].has(c.id)&&(est(c.id)==='avisat'||est(c.id)==='confirmat'));
+    fixos.forEach(c=>used[k].add(c.id));
+    const lliures=cands.filter(c=>!used[k].has(c.id)&&est(c.id)==='pendent');
+    const falten=Math.max(0,(parseInt(s.n)||0)-fixos.length);
+    const nous=lliures.slice(0,falten);
+    nous.forEach(c=>used[k].add(c.id));
+    const convocats=fixos.concat(nous).sort((a,b)=>(b.pri-a.pri));
+    const suplents=lliures.slice(falten,falten+3);
+    const confirmats=convocats.filter(c=>est(c.id)==='confirmat').length;
+    return {s,convocats,suplents,confirmats,sense:Math.max(0,(parseInt(s.n)||0)-convocats.length)};
+  });
+}
+function missatgeCambrer(c,s){
+  return `Hola ${c.nom}!\nTens un servei assignat:\n${serveiTxt(s)}\n\nSi us plau, confirma la teva assistència.`;
+}
+function missatgeGrup(s){
+  return `Hola a tothom!\nBusquem ${s.n} cambrers per a:\n${serveiTxt(s)}\n\nSi us plau, confirmeu la vostra assistència.`;
 }
 function missatgeAdmin(){
-  const l=ordenats().filter(c=>c.disp);
-  return `${serveisTxt()}\n\n${vestimenta()}\n\nCambrers disponibles (prioritat):\n`+
-    (l.length?l.map(c=>`${c.pri} - ${c.nom} (${c.nivell||'-'}) ${c.tel}`).join('\n'):'(cap)');
+  const a=assigna();
+  if(!a.length)return '(Cap servei encara)';
+  return a.map(({s,convocats,sense})=>{
+    const est=id=>s.estat[id]||'pendent';
+    return `${serveiTxt(s)}\nCambrers necessaris: ${s.n}\n`+
+      (convocats.length?convocats.map(c=>`- ${c.nom} (prioritat ${c.pri}) ${c.tel} · ${est(c.id)}`).join('\n'):'- (cap convocat)')+
+      (sense?`\nFALTEN ${sense} cambrers disponibles`:'');
+  }).join('\n\n----------\n\n');
 }
-function pinta(){
-  $('admin').value=S.admin;$('camisa').value=S.camisa;$('pantalons').value=S.pantalons;
-  $('sabates').value=S.sabates;$('serveis').value=S.serveis;
+
+// Pintat
+function pintaCambrers(){
+  $('admin').value=S.admin;
   $('llista').innerHTML=ordenats().map(c=>`<tr class="${c.disp?'':'off'}">
-    <td><select data-i="${c.i}" data-f="pri">${[10,9,8,7,6,5,4,3,2,1,0].map(n=>`<option ${n==c.pri?'selected':''}>${n}</option>`).join('')}</select></td>
-    <td><input data-i="${c.i}" data-f="nom" value="${esc(c.nom)}"></td>
-    <td><input data-i="${c.i}" data-f="tel" value="${esc(c.tel)}"></td>
-    <td><input data-i="${c.i}" data-f="nivell" value="${esc(c.nivell||'')}"></td>
-    <td><input type="checkbox" data-i="${c.i}" data-f="disp" ${c.disp?'checked':''}></td>
-    <td><button class="del" data-del="${c.i}">×</button></td></tr>`).join('');
-  actualitza();
+    <td><select data-i="${c.id}" data-f="pri">${[10,9,8,7,6,5,4,3,2,1,0].map(n=>`<option ${n==c.pri?'selected':''}>${n}</option>`).join('')}</select></td>
+    <td><input data-i="${c.id}" data-f="nom" value="${esc(c.nom)}"></td>
+    <td><input data-i="${c.id}" data-f="tel" value="${esc(c.tel)}"></td>
+    <td><input data-i="${c.id}" data-f="nivell" value="${esc(c.nivell||'')}"></td>
+    <td><input type="checkbox" data-i="${c.id}" data-f="disp" ${c.disp?'checked':''}></td>
+    <td><button class="del small" data-del="${c.id}">×</button></td></tr>`).join('');
 }
-function missatgeGrup(){
-  return `Hola a tothom!\n${serveisTxt()}\n${vestimenta()}\nSi us plau, confirmeu la vostra assist\u00e8ncia.`.replace(/\n\n/g,'\n');
+function pintaServeis(){
+  $('serveis').innerHTML=S.serveis.map(s=>`<div class="card">
+    <div class="row">
+      <div><label>Servei / client</label><input data-s="${s.id}" data-f="nom" value="${esc(s.nom)}" placeholder="Sopar de gala"></div>
+      <div><label>Data</label><input type="date" data-s="${s.id}" data-f="data" value="${esc(s.data)}"></div>
+      <div><label>Hora</label><input type="time" data-s="${s.id}" data-f="hora" value="${esc(s.hora)}"></div>
+      <div><label>Cambrers necessaris</label><input type="number" min="0" data-s="${s.id}" data-f="n" value="${esc(s.n)}"></div>
+    </div>
+    <div class="row">
+      <div><label>Lloc</label><input data-s="${s.id}" data-f="lloc" value="${esc(s.lloc)}" placeholder="Hotel Mar, Sala 2"></div>
+      <div><label>Ubicació (adreça o enllaç de Google Maps)</label><input data-s="${s.id}" data-f="ubicacio" value="${esc(s.ubicacio)}" placeholder="Si es deixa buit, es genera des del lloc"></div>
+    </div>
+    <div class="row">
+      <div><label>Camisa</label><input data-s="${s.id}" data-f="camisa" value="${esc(s.camisa)}" placeholder="Blanca"></div>
+      <div><label>Pantalons</label><input data-s="${s.id}" data-f="pantalons" value="${esc(s.pantalons)}" placeholder="Negres"></div>
+      <div><label>Sabates</label><input data-s="${s.id}" data-f="sabates" value="${esc(s.sabates)}" placeholder="Negres"></div>
+    </div>
+    <div class="conv" data-conv="${s.id}"></div>
+    <div class="tools"><button class="sec small" data-copia="${s.id}">Copiar missatge per al grup</button>
+      <button class="del small" data-delserv="${s.id}">Esborrar servei</button><small data-cp="${s.id}"></small></div>
+  </div>`).join('')||'<p><small>Encara no hi ha cap servei.</small></p>';
+  pintaConvs();
 }
-$('copiaGrup').onclick=async()=>{
-  const t=missatgeGrup();
-  try{await navigator.clipboard.writeText(t);}
-  catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}
-  $('copiat').textContent='Copiat! Enganxa'l al grup de WhatsApp.';
-  setTimeout(()=>$('copiat').textContent='',3000);
-};
-function actualitza(){
+function pintaConvs(){
+  assigna().forEach(({s,convocats,suplents,confirmats,sense})=>{
+    const box=document.querySelector(`[data-conv="${s.id}"]`);if(!box)return;
+    const est=id=>s.estat[id]||'pendent';
+    box.innerHTML=`<h3>Convocats per prioritat <span class="${sense?'warn':'ok'}">${confirmats}/${s.n} confirmats${sense?` · falten ${sense} cambrers disponibles`:''}</span></h3>
+    <table><tbody>${convocats.map(c=>`<tr>
+      <td><b>${c.pri}</b></td><td>${esc(c.nom)}<br><small>${esc(c.nivell||'')}</small></td>
+      <td><select data-e="${s.id}" data-c="${c.id}">${['pendent','avisat','confirmat','rebutjat'].map(x=>`<option ${est(c.id)===x?'selected':''}>${x}</option>`).join('')}</select></td>
+      <td>${c.tel?`<a class="btn small" target="_blank" rel="noopener" data-av="${s.id}" data-c="${c.id}" href="${wa(c.tel,missatgeCambrer(c,s))}">Enviar WhatsApp</a>`:'<small>sense telèfon</small>'}</td>
+    </tr>`).join('')||'<tr><td><small>Cap cambrer convocat.</small></td></tr>'}</tbody></table>
+    ${suplents.length?`<small>Següents si algú rebutja: ${suplents.map(c=>esc(c.nom)+' ('+c.pri+')').join(', ')}</small>`:''}`;
+  });
   $('previ').textContent=missatgeAdmin();
   $('aAdmin').href=S.admin?wa(S.admin,missatgeAdmin()):'#';
-  $('avisos').innerHTML=ordenats().filter(c=>c.disp&&c.tel).map(c=>
-    `<a class="btn" style="margin:3px" target="_blank" rel="noopener" href="${wa(c.tel,missatgeCambrer(c))}">${c.pri} · ${esc(c.nom)}</a>`).join('')||'<small>Cap cambrer disponible.</small>';
 }
-['admin','camisa','pantalons','sabates','serveis'].forEach(k=>$(k).addEventListener('input',e=>{S[k]=e.target.value;save();actualitza();}));
+
+// Esdeveniments
+$('admin').addEventListener('input',e=>{S.admin=e.target.value;save();pintaConvs();});
 $('llista').addEventListener('change',e=>{
-  const t=e.target,i=t.dataset.i,f=t.dataset.f;if(i==null)return;
-  S.cambrers[i][f]=f==='disp'?t.checked:f==='pri'?clamp(t.value):t.value;save();pinta();
+  const t=e.target,id=t.dataset.i,f=t.dataset.f;if(!id)return;
+  const c=S.cambrers.find(x=>x.id===id);if(!c)return;
+  c[f]=f==='disp'?t.checked:f==='pri'?clamp(t.value):t.value;save();pintaCambrers();pintaConvs();
 });
 $('llista').addEventListener('click',e=>{
-  const i=e.target.dataset.del;if(i==null)return;
-  S.cambrers.splice(i,1);save();pinta();
+  const id=e.target.dataset.del;if(!id)return;
+  S.cambrers=S.cambrers.filter(c=>c.id!==id);save();pintaCambrers();pintaConvs();
 });
-$('afegir').onclick=()=>{S.cambrers.push({nom:'Nou cambrer',tel:'',pri:5,nivell:'',disp:true});save();pinta();};
+$('afegir').onclick=()=>{S.cambrers.push({id:uid(),nom:'Nou cambrer',tel:'',pri:5,nivell:'',disp:true});save();pintaCambrers();pintaConvs();};
 $('importar').onclick=()=>{$('importbox').style.display='block';};
 $('importok').onclick=()=>{
   $('importtext').value.split('\n').map(l=>l.split(/[;\t]/).map(s=>s.trim())).filter(p=>p[0]).forEach(p=>
-    S.cambrers.push({nom:p[0],tel:num(p[1]),pri:clamp(p[2]),nivell:p[3]||'',disp:true}));
-  $('importtext').value='';$('importbox').style.display='none';save();pinta();
+    S.cambrers.push({id:uid(),nom:p[0],tel:num(p[1]),pri:clamp(p[2]),nivell:p[3]||'',disp:true}));
+  $('importtext').value='';$('importbox').style.display='none';save();pintaCambrers();pintaConvs();
 };
-pinta();
+$('afegirServei').onclick=()=>{
+  const u=S.serveis[S.serveis.length-1]||{};
+  S.serveis.push(nouServei({camisa:u.camisa||'',pantalons:u.pantalons||'',sabates:u.sabates||''}));
+  save();pintaServeis();
+};
+$('serveis').addEventListener('input',e=>{
+  const id=e.target.dataset.s,f=e.target.dataset.f;if(!id)return;
+  const s=S.serveis.find(x=>x.id===id);if(!s)return;
+  s[f]=f==='n'?Math.max(0,parseInt(e.target.value)||0):e.target.value;save();pintaConvs();
+});
+$('serveis').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.e){
+    const s=S.serveis.find(x=>x.id===t.dataset.e);
+    if(s){s.estat[t.dataset.c]=t.value;save();pintaConvs();}
+  }
+});
+$('serveis').addEventListener('click',async e=>{
+  const t=e.target.closest('[data-av],[data-copia],[data-delserv]');if(!t)return;
+  if(t.dataset.av){
+    const s=S.serveis.find(x=>x.id===t.dataset.av);
+    if(s&&(s.estat[t.dataset.c]||'pendent')==='pendent'){s.estat[t.dataset.c]='avisat';save();setTimeout(pintaConvs,300);}
+  }else if(t.dataset.copia){
+    const s=S.serveis.find(x=>x.id===t.dataset.copia);if(!s)return;
+    const txt=missatgeGrup(s);
+    try{await navigator.clipboard.writeText(txt);}
+    catch(err){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(e2){}a.remove();}
+    const m=document.querySelector(`[data-cp="${s.id}"]`);
+    if(m){m.textContent="Copiat! Enganxa'l al grup de WhatsApp.";setTimeout(()=>m.textContent='',3000);}
+  }else if(t.dataset.delserv){
+    S.serveis=S.serveis.filter(x=>x.id!==t.dataset.delserv);save();pintaServeis();
+  }
+});
+
+pintaCambrers();pintaServeis();
 </script>
 </body>
 </html>
