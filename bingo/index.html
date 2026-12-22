@@ -13,6 +13,7 @@
     <button data-tab="songs">1. Cançons</button>
     <button data-tab="cards">2. Cartrons</button>
     <button data-tab="play">3. Jugar</button>
+    <button data-tab="rank">4. Rànquing</button>
   </nav>
 </header>
 <p id="msg" class="noprint" role="status"></p>
@@ -82,9 +83,22 @@
     <button id="reset">Nova partida (mateixos cartrons)</button>
   </div>
 </section>
+<section id="rank" class="noprint">
+  <div class="box">
+    <h2>Apunta els jugadors</h2>
+    <label>Nom <input id="player-name" maxlength="30" autocomplete="off"></label>
+    <button id="add-player" class="primary">Apuntar</button>
+  </div>
+  <div class="box">
+    <h2>Rànquing</h2>
+    <p class="hint">Es calcula sol amb les cançons ja revelades, suposant que tothom marca bé el seu cartró.</p>
+    <ol id="ranking"></ol>
+  </div>
+</section>
 </main>
 
 <script src="logica.js"></script>
+<script src="spotify-web.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

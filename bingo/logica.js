@@ -55,4 +55,19 @@ function checkCard(card, played, size) {
   return { hit, line: lines.some(l => l.every(p => hit[p])), bingo: hit.every(Boolean) };
 }
 
-if (typeof module !== 'undefined') module.exports = { parseSongs, uniqueSongs, shuffle, makeCards, checkCard };
+// Qui ha fet bingo primer, després qui ha fet línia primer, després més encerts.
+function ranking(players, cards, order, size) {
+  return players.filter(p => cards[p.card]).map(p => {
+    const played = new Set();
+    let line = 0, bingo = 0;
+    order.forEach((song, i) => {
+      played.add(song);
+      const r = checkCard(cards[p.card], played, size);
+      if (r.line && !line) line = i + 1;
+      if (r.bingo && !bingo) bingo = i + 1;
+    });
+    return { ...p, line, bingo, hits: cards[p.card].filter(s => played.has(s)).length };
+  }).sort((a, b) => (a.bingo || Infinity) - (b.bingo || Infinity) || (a.line || Infinity) - (b.line || Infinity) || b.hits - a.hits || 0);
+}
+
+if (typeof module !== 'undefined') module.exports = { parseSongs, uniqueSongs, shuffle, makeCards, checkCard, ranking };

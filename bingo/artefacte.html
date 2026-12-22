@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo musical</title>
+<meta name="claude:search" content="Bingo musical amb playlists de Spotify: cartrons amb cançons, reproducció a l'atzar, jugadors amb nom i rànquing. Music bingo game in Catalan.">
+<link rel="stylesheet" href="estil.css">
+</head>
+<body>
+<header class="noprint">
+  <h1>Bingo musical</h1>
+  <nav>
+    <button data-tab="songs">1. Cançons</button>
+    <button data-tab="cards">2. Cartrons</button>
+    <button data-tab="play">3. Jugar</button>
+    <button data-tab="rank">4. Rànquing</button>
+  </nav>
+</header>
+<p id="msg" class="noprint" role="status"></p>
+
+<main>
+<section id="songs" class="noprint">
+  <div class="box">
+    <h2>Des de Spotify</h2>
+    <p id="conn">Connectant amb el teu Spotify…</p>
+    <div id="spotify" hidden>
+      <label>Les meves playlists <select id="playlists"></select></label>
+      <label>O enganxa l'enllaç d'una playlist <input id="link" placeholder="https://open.spotify.com/playlist/…"></label>
+      <button id="load" class="primary">Carregar cançons</button>
+    </div>
+  </div>
+  <div class="box">
+    <h2>O enganxa la llista</h2>
+    <p>Una cançó per línia: <i>Artista - Títol</i>. Serveix per jugar sense connectar res (la música la poses tu).</p>
+    <textarea id="paste" rows="8"></textarea>
+    <button id="use-paste">Fer servir aquesta llista</button>
+  </div>
+  <div class="box">
+    <h2>Cançons carregades: <span id="count">0</span></h2>
+    <ol id="song-list"></ol>
+  </div>
+</section>
+
+<section id="cards">
+  <div class="box noprint">
+    <label>Títol del cartró <input id="title" value="Bingo musical"></label>
+    <label>Quantitat <input id="n" type="number" min="1" max="200" value="20"></label>
+    <label>Mida <select id="size"><option value="3">3 × 3</option><option value="4" selected>4 × 4</option><option value="5">5 × 5 (centre lliure)</option></select></label>
+    <button id="make" class="primary">Generar cartrons</button>
+    <button id="print" hidden>Baixar per imprimir</button>
+  </div>
+  <div id="sheet"></div>
+</section>
+
+<section id="play" class="noprint">
+  <div class="box center">
+    <p id="progress"></p>
+    <div id="now">Prem "Següent cançó" per començar</div>
+    <button id="next" class="primary">Següent cançó</button>
+    <button id="reveal">Mostrar títol</button>
+    <button id="pause">Pausa</button>
+    <div>
+      <label>Dispositiu <select id="device"><option value="">El que estigui actiu</option></select></label>
+      <p class="hint">Si no sona, obre Spotify, posa qualsevol cançó, pausa-la i torna aquí. Spotify mostra el títol: que no vegin la teva pantalla.</p>
+    </div>
+  </div>
+  <div class="box">
+    <h2>Comprovar un cartró</h2>
+    <label>Número <input id="check-n" type="number" min="1"></label>
+    <button id="check">Comprovar</button>
+    <p id="verdict"></p>
+    <div id="check-grid"></div>
+  </div>
+  <div class="box">
+    <h2>Ja han sonat</h2>
+    <ol id="history"></ol>
+    <button id="reset">Nova partida (mateixos cartrons)</button>
+  </div>
+</section>
+<section id="rank" class="noprint">
+  <div class="box">
+    <h2>Apunta els jugadors</h2>
+    <label>Nom <input id="player-name" maxlength="30" autocomplete="off"></label>
+    <button id="add-player" class="primary">Apuntar</button>
+  </div>
+  <div class="box">
+    <h2>Rànquing</h2>
+    <p class="hint">Es calcula sol amb les cançons ja revelades, suposant que tothom marca bé el seu cartró.</p>
+    <ol id="ranking"></ol>
+  </div>
+</section>
+</main>
+
+<script src="logica.js"></script>
+<script src="spotify-claude.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

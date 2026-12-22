@@ -17,6 +17,14 @@ Obre http://127.0.0.1:8000/ (no `localhost`: Spotify no l'accepta). També es po
 
 Límits de Spotify per a apps en mode desenvolupament: el propietari necessita Premium, hi poden entrar com a molt 5 comptes (els has d'afegir a *User Management*) i només es poden llegir playlists pròpies o col·laboratives. Per jugar només s'ha de connectar qui fa de presentador.
 
+## Jugadors i rànquing
+
+A la pestanya *Rànquing* el presentador apunta els noms; cadascú rep un número de cartró i la classificació es calcula sola.
+
+## Versió artefacte de Claude
+
+`artefacte.html` + `spotify-claude.js` fan servir el connector de Spotify de Claude (no cal Client ID). `artefacte.html` es genera amb `python3 build.py` a partir d'`index.html`.
+
 ## Proves
 
     node --test
