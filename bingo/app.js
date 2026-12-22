@@ -44,7 +44,7 @@ function sure(key, text) {
 function setSongs(songs) {
   songs = uniqueSongs(songs);
   if (state.cards.length && !sure('songs', 'Canviar les cançons esborra els cartrons i la partida.')) return;
-  Object.assign(state, { songs, cards: [], order: [], pos: 0 });
+  Object.assign(state, { songs, cards: [], order: [], pos: 0, marks: [] });
   closeGame();
   revealed = false;
   save();
@@ -71,6 +71,7 @@ function makeSheet() {
   const size = Number($('size').value);
   if (state.pos && !sure('make', 'Hi ha una partida començada i es reiniciarà.')) return;
   state.cards = makeCards(state.songs.length, count, size);
+  state.marks = [];
   Object.assign(state, { size, title: $('title').value.trim() || 'Bingo musical', order: [], pos: 0 });
   closeGame();
   revealed = false;
@@ -143,6 +144,47 @@ function render() {
   $('check-grid').replaceChildren();
   $('verdict').textContent = '';
   renderRanking(shown);
+  renderMine();
+}
+
+// Cartró del presentador, per jugar des del mateix mòbil.
+function renderMine() {
+  const n = Math.min(Math.max(state.mine || 1, 1), state.cards.length || 1) - 1;
+  const card = state.cards[n];
+  $('my-n').value = n + 1;
+  if (!card) {
+    $('my-card').replaceChildren(el('p', 'Primer genera els cartrons.'));
+    $('my-verdict').textContent = '';
+    return;
+  }
+  const marks = new Set(state.marks || []);
+  const grid = el('div', '', 'grid');
+  grid.style.gridTemplateColumns = `repeat(${state.size}, minmax(0, 1fr))`;
+  card.forEach((i, p) => {
+    const cell = el('button', '', 'cell' + (i === -1 ? ' free hit' : marks.has(p) ? ' hit' : ''));
+    cell.type = 'button';
+    if (i === -1) cell.textContent = '★';
+    else {
+      cell.append(el('b', state.songs[i].title));
+      if (state.songs[i].artist) cell.append(el('span', state.songs[i].artist));
+      cell.setAttribute('aria-pressed', marks.has(p));
+      cell.onclick = () => {
+        if (!marks.delete(p)) marks.add(p);
+        state.marks = [...marks];
+        save();
+        const before = $('my-verdict').textContent;
+        renderMine();
+        if ($('my-verdict').textContent && $('my-verdict').textContent !== before) confetti();
+      };
+    }
+    grid.append(cell);
+  });
+  $('my-card').replaceChildren(grid);
+  // Només compten les caselles marcades de cançons que han sonat.
+  const sounded = played();
+  const good = new Set([...marks].map(p => card[p]).filter(i => sounded.has(i)));
+  const r = checkCard(card, good, state.size);
+  $('my-verdict').textContent = r.bingo ? '🎉 BINGO!' : r.line ? '🎉 LÍNIA!' : '';
 }
 
 function renderRanking(shown) {
@@ -217,12 +259,18 @@ $('pause').onclick = run(async () => {
   render();
 });
 $('check').onclick = run(check);
+$('my-n').onchange = () => {
+  state.mine = parseInt($('my-n').value, 10) || 1;
+  state.marks = [];
+  save();
+  renderMine();
+};
 $('add-player').onclick = run(addPlayer);
 $('player-name').onkeydown = e => { if (e.key === 'Enter') $('add-player').click(); };
 $('device').onfocus = run(loadDevices);
 $('reset').onclick = () => {
   if (!sure('reset', 'Es començarà una partida nova.')) return;
-  Object.assign(state, { order: [], pos: 0 });
+  Object.assign(state, { order: [], pos: 0, marks: [] });
   revealed = false;
   save();
   render();
