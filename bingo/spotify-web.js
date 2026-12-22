@@ -7,7 +7,8 @@ const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace
 
 async function login() {
   const id = $('client-id').value.trim();
-  if (!id) throw new Error('Posa el Client ID de la teva app de Spotify.');
+  if (!/^[0-9a-f]{32}$/i.test(id))
+    throw new Error(`Això no és un Client ID: ha de tenir 32 caràcters (números i lletres de la a a la f) i en té ${id.length}. Copia'l des de Settings, a la teva app del Dashboard de Spotify.`);
   if (!crypto.subtle) throw new Error("Obre la pàgina amb https:// o bé http://127.0.0.1 (no localhost ni fitxer local).");
   localStorage.setItem(KEY + '-client', id);
   const verifier = b64(crypto.getRandomValues(new Uint8Array(64)));
