@@ -45,6 +45,7 @@ function setSongs(songs) {
   songs = uniqueSongs(songs);
   if (state.cards.length && !sure('songs', 'Canviar les cançons esborra els cartrons i la partida.')) return;
   Object.assign(state, { songs, cards: [], order: [], pos: 0 });
+  closeGame();
   revealed = false;
   save();
   render();
@@ -71,13 +72,24 @@ function makeSheet() {
   if (state.pos && !sure('make', 'Hi ha una partida començada i es reiniciarà.')) return;
   state.cards = makeCards(state.songs.length, count, size);
   Object.assign(state, { size, title: $('title').value.trim() || 'Bingo musical', order: [], pos: 0 });
+  closeGame();
   revealed = false;
   save();
   render();
 }
 
+// Cançons o cartrons nous: la partida oberta als mòbils ja no val.
+function closeGame() {
+  if (!state.game) return;
+  delete state.game;
+  state.players = [];
+  if (typeof showInvite === 'function') showInvite();
+}
+
 /* ---------- Partida ---------- */
 const played = () => new Set(state.order.slice(0, state.pos));
+// La cançó que sona no compta per al rànquing ni surt a la llista fins que es revela.
+const shownSongs = () => state.order.slice(0, revealed ? state.pos : Math.max(0, state.pos - 1));
 
 async function next() {
   if (!state.songs.length) throw new Error('Primer carrega cançons.');
@@ -125,8 +137,8 @@ function render() {
   else if (!revealed) now.textContent = '🎵 Quina cançó és?';
   else now.replaceChildren(el('span', current.title), el('small', current.artist));
 
-  // La cançó que sona no surt a la llista fins que es revela.
-  const shown = state.order.slice(0, revealed ? state.pos : Math.max(0, state.pos - 1));
+  const shown = shownSongs();
+  if (typeof syncPlayed === 'function') syncPlayed(shown);
   $('history').replaceChildren(...shown.map(i => el('li', label(state.songs[i]))));
   $('check-grid').replaceChildren();
   $('verdict').textContent = '';
@@ -139,31 +151,34 @@ function renderRanking(shown) {
     const status = r.bingo ? `🎉 BINGO (cançó ${r.bingo})` : r.line ? `Línia (cançó ${r.line})` : `${r.hits} encerts`;
     const del = el('button', '✕', 'small');
     del.setAttribute('aria-label', 'Treure ' + r.name);
-    del.onclick = () => {
+    del.onclick = run(async () => {
       if (!sure('del' + r.name, `Treure ${r.name}?`)) return;
+      if (state.game) await rpc('bingo_host_remove', { ...gameArgs(), p_name: r.name });
       state.players = state.players.filter(p => p.name !== r.name);
       save();
       render();
-    };
+    });
     li.append(el('b', r.name), el('span', ` · cartró ${r.card + 1} · ${status} `), del);
     return li;
   });
   $('ranking').replaceChildren(...rows);
 }
 
-function addPlayer() {
+async function addPlayer() {
   const name = $('player-name').value.trim();
   if (!name) throw new Error('Escriu un nom.');
   if (!state.cards.length) throw new Error('Primer genera els cartrons.');
   if (state.players.some(p => p.name.toLowerCase() === name.toLowerCase())) throw new Error('Aquest nom ja està apuntat.');
   const used = new Set(state.players.map(p => p.card));
   const card = state.cards.findIndex((_, i) => !used.has(i));
-  if (card < 0) throw new Error('No queden cartrons lliures: genera\'n més.');
-  state.players.push({ name, card });
+  if (card < 0 && !state.game) throw new Error('No queden cartrons lliures: genera\'n més.');
+  // Amb la partida oberta, el cartró l'assigna el servidor.
+  const given = state.game ? (await rpc('bingo_join', { p_code: state.game.code, p_name: name })).card : card;
+  state.players.push({ name, card: given });
   $('player-name').value = '';
   save();
   render();
-  say(`${name} juga amb el cartró ${card + 1}.`);
+  say(`${name} juga amb el cartró ${given + 1}.`);
 }
 
 function tab(name) {

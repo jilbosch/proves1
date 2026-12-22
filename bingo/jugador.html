@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El meu cartró</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="estil.css">
+</head>
+<body>
+<header>
+  <h1 aria-label="Bingo musical"><span class="balls" aria-hidden="true"><i>B</i><i>I</i><i>N</i><i>G</i><i>O</i></span><span class="sub" aria-hidden="true">♫ musical ♫</span></h1>
+</header>
+<p id="msg" role="status"></p>
+<form id="join" class="box" hidden>
+  <h2>Apunta't a la partida</h2>
+  <label>Codi de la partida <input id="code" maxlength="6" autocapitalize="characters" autocomplete="off" required></label>
+  <label>El teu nom <input id="name" maxlength="30" autocomplete="nickname" required></label>
+  <button class="primary">Entrar</button>
+</form>
+<main id="game" hidden>
+  <article class="card">
+    <h3><span id="title"></span><span id="who"></span></h3>
+    <div id="grid" class="grid"></div>
+  </article>
+  <p id="verdict" role="status"></p>
+  <p class="hint center">Toca una casella quan sentis la cançó.</p>
+  <div class="box">
+    <h2>Rànquing</h2>
+    <ol id="ranking"></ol>
+  </div>
+</main>
+<script src="supabase.js"></script>
+<script src="logica.js"></script>
+<script src="jugador.js"></script>
+</body>
+</html>

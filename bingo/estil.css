@@ -104,3 +104,7 @@ body { font-family:Fredoka,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   .cell { min-height:0; overflow:hidden; font-size:10px; } .cell b { font-size:11px; }
   .card:nth-child(2n) { break-after:page; }
 }
+@media screen {
+  button.cell { padding:2px; border-radius:8px; font-weight:400; color:var(--ink); line-height:1.2; }
+  button.cell.hit { color:#fff; }
+}

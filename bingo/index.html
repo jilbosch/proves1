@@ -87,6 +87,16 @@
   </div>
 </section>
 <section id="rank" class="noprint">
+  <!--mobils--><div class="box center">
+    <h2>Jugar amb els mòbils</h2>
+    <button id="open-game" class="primary">Obrir inscripcions</button>
+    <div id="invite" hidden>
+      <p>Escanegeu el codi o obriu l'enllaç. Codi: <b id="invite-code"></b></p>
+      <img id="qr" alt="Codi QR per apuntar-se">
+      <p><a id="invite-link" target="_blank" rel="noopener"></a></p>
+      <button id="copy-link">Copiar l'enllaç</button>
+    </div>
+  </div><!--/mobils-->
   <div class="box">
     <h2>Apunta els jugadors</h2>
     <label>Nom <input id="player-name" maxlength="30" autocomplete="off"></label>
@@ -103,5 +113,8 @@
 <script src="logica.js"></script>
 <script src="spotify-web.js"></script>
 <script src="app.js"></script>
+<script src="qr.js"></script>
+<script src="supabase.js"></script>
+<script src="online.js"></script>
 </body>
 </html>

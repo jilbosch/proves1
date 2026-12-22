@@ -31,6 +31,8 @@ art = h[:a] + '''  <div class="box">
     </div>
   </div>
 ''' + h[b:]
+art = re.sub(r'  <!--mobils-->.*?<!--/mobils-->\n', '', art, flags=re.S)
+art = re.sub(r'<script src="(qr|supabase|online)\.js"></script>\n', '', art)
 art = art.replace('>Imprimir / PDF<', ' hidden>Baixar per imprimir<')
 art = art.replace('<label class="inline"><input type="checkbox" id="random-start"> Començar a mitja cançó</label>', '<p class="hint">Si no sona, obre Spotify, posa qualsevol cançó, pausa-la i torna aquí. Spotify mostra el títol: que no vegin la teva pantalla.</p>')
 art = art.replace('<title>Bingo musical</title>', '<title>Bingo musical</title>\n<meta name="claude:search" content="Bingo musical amb playlists de Spotify: cartrons amb cançons, reproducció a l\'atzar, jugadors amb nom i rànquing. Music bingo game in Catalan.">')

@@ -21,6 +21,12 @@ Límits de Spotify per a apps en mode desenvolupament: el propietari necessita P
 
 A la pestanya *Rànquing* el presentador apunta els noms; cadascú rep un número de cartró i la classificació es calcula sola.
 
+## Jugar amb els mòbils
+
+A *Rànquing* → *Obrir inscripcions* surt un QR. Cada jugador hi posa el nom a `jugador.html`, rep el cartró al mòbil i marca les cançons; no cal imprimir. La web ha d'estar en un lloc públic amb HTTPS.
+
+Les dades són al projecte de Supabase `bingo-musical` (`supabase.sql`). Les partides de més de 30 dies s'esborren quan se'n crea una de nova.
+
 ## Versió artefacte de Claude
 
 `artefacte.html` + `spotify-claude.js` fan servir el connector de Spotify de Claude (no cal Client ID). `artefacte.html` es genera amb `python3 build.py` a partir d'`index.html`.
