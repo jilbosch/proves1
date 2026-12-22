@@ -190,6 +190,10 @@ function tab(name) {
 }
 
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => tab(b.dataset.tab));
+$('use-hits').onclick = run(() => {
+  setSongs(HITS);
+  if (state.songs.length === HITS.length && !state.cards.length) say('51 cançons carregades. Ara genera els cartrons.');
+});
 $('use-paste').onclick = run(() => {
   const songs = parseSongs($('paste').value);
   if (!songs.length) throw new Error('La llista està buida.');
