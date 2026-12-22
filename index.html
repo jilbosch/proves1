@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bingo musical</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="estil.css">
+<link rel="stylesheet" href="estil.css?v=3">
 </head>
 <body>
 <header class="noprint">
@@ -78,6 +78,13 @@
     </div>
   </div>
   <div class="box">
+    <h2>El meu cartró</h2>
+    <p class="hint">Toca la casella quan sentis la cançó.</p>
+    <label>Cartró número <input id="my-n" type="number" min="1" inputmode="numeric"></label>
+    <div id="my-card" class="card"></div>
+    <p id="my-verdict" role="status"></p>
+  </div>
+  <div class="box">
     <h2>Comprovar un cartró</h2>
     <label>Número <input id="check-n" type="number" min="1"></label>
     <button id="check">Comprovar</button>
@@ -114,12 +121,12 @@
 </section>
 </main>
 
-<script src="logica.js"></script>
-<script src="spotify-web.js"></script>
-<script src="hits.js"></script>
-<script src="app.js"></script>
-<script src="qr.js"></script>
-<script src="supabase.js"></script>
-<script src="online.js"></script>
+<script src="logica.js?v=3"></script>
+<script src="spotify-web.js?v=3"></script>
+<script src="hits.js?v=3"></script>
+<script src="app.js?v=3"></script>
+<script src="qr.js?v=3"></script>
+<script src="supabase.js?v=3"></script>
+<script src="online.js?v=3"></script>
 </body>
 </html>
