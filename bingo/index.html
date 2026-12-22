@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bingo musical</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="estil.css">
 </head>
 <body>
 <header class="noprint">
-  <h1>Bingo musical</h1>
+  <h1 aria-label="Bingo musical"><span class="balls" aria-hidden="true"><i>B</i><i>I</i><i>N</i><i>G</i><i>O</i></span><span class="sub" aria-hidden="true">♫ musical ♫</span></h1>
   <nav>
     <button data-tab="songs">1. Cançons</button>
     <button data-tab="cards">2. Cartrons</button>
@@ -61,6 +62,8 @@
 <section id="play" class="noprint">
   <div class="box center">
     <p id="progress"></p>
+    <div id="disc" aria-hidden="true"><span>♪</span></div>
+    <div id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div id="now">Prem "Següent cançó" per començar</div>
     <button id="next" class="primary">Següent cançó</button>
     <button id="reveal">Mostrar títol</button>

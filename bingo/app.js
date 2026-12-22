@@ -5,6 +5,21 @@ let state = { songs: [], cards: [], size: 4, title: 'Bingo musical', order: [], 
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY)) || {}); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 let revealed = false;
+let paused = false;
+
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['#ff4d8d', '#ffd23f', '#3ee6c1', '#5aa9ff', '#b388ff'];
+  for (let i = 0; i < 90; i++) {
+    const c = el('i', '', 'confetti');
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[i % colors.length];
+    c.style.animationDelay = Math.random() * 0.6 + 's';
+    c.style.animationDuration = 2 + Math.random() * 1.5 + 's';
+    c.onanimationend = () => c.remove();
+    document.body.append(c);
+  }
+}
 
 const say = text => { $('msg').textContent = text || ''; };
 const el = (tag, text, cls) => {
@@ -73,6 +88,7 @@ async function next() {
   if (song.uri) await play(song);
   state.pos++;
   revealed = false;
+  paused = false;
   save();
   render();
 }
@@ -84,6 +100,7 @@ function check() {
   const r = checkCard(card, played(), state.size);
   $('verdict').textContent = r.bingo ? '🎉 BINGO!' : r.line ? 'Té línia.' : 'Encara no té línia.';
   $('check-grid').replaceChildren(cardGrid(card, state.size, r.hit));
+  if (r.bingo || r.line) confetti();
 }
 
 /* ---------- Pantalla ---------- */
@@ -103,6 +120,7 @@ function render() {
   const current = state.pos ? state.songs[state.order[state.pos - 1]] : null;
   $('progress').textContent = `${state.pos} de ${state.songs.length} cançons`;
   const now = $('now');
+  for (const id of ['disc', 'eq']) $(id).classList.toggle('on', !!current && !paused);
   if (!current) now.textContent = 'Prem "Següent cançó" per començar';
   else if (!revealed) now.textContent = '🎵 Quina cançó és?';
   else now.replaceChildren(el('span', current.title), el('small', current.artist));
@@ -174,7 +192,11 @@ $('next').onclick = async () => {
   $('next').disabled = false;
 };
 $('reveal').onclick = () => { if (state.pos) { revealed = true; render(); } };
-$('pause').onclick = run(() => pause());
+$('pause').onclick = run(async () => {
+  await pause();
+  paused = true;
+  render();
+});
 $('check').onclick = run(check);
 $('add-player').onclick = run(addPlayer);
 $('player-name').onkeydown = e => { if (e.key === 'Enter') $('add-player').click(); };
