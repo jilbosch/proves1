@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo musical</title>
+<link rel="stylesheet" href="estil.css">
+</head>
+<body>
+<header class="noprint">
+  <h1>Bingo musical</h1>
+  <nav>
+    <button data-tab="songs">1. Cançons</button>
+    <button data-tab="cards">2. Cartrons</button>
+    <button data-tab="play">3. Jugar</button>
+  </nav>
+</header>
+<p id="msg" class="noprint" role="status"></p>
+
+<main>
+<section id="songs" class="noprint">
+  <div class="box">
+    <h2>Des de Spotify</h2>
+    <div id="logged-out">
+      <p>Cal crear una vegada una app a <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com</a> (marca "Web API") i posar-hi aquesta <b>Redirect URI</b>:</p>
+      <code id="redirect"></code>
+      <label>Client ID <input id="client-id" autocomplete="off" spellcheck="false"></label>
+      <button id="login" class="primary">Connectar amb Spotify</button>
+    </div>
+    <div id="logged-in" hidden>
+      <label>Les meves playlists <select id="playlists"></select></label>
+      <button id="load" class="primary">Carregar cançons</button>
+      <button id="logout">Desconnectar</button>
+      <p class="hint">Spotify només deixa llegir les playlists teves o col·laboratives. Si vols la d'una altra persona, copia-la a una teva.</p>
+    </div>
+  </div>
+  <div class="box">
+    <h2>O enganxa la llista</h2>
+    <p>Una cançó per línia: <i>Artista - Títol</i>. Serveix per jugar sense connectar res (la música la poses tu).</p>
+    <textarea id="paste" rows="8"></textarea>
+    <button id="use-paste">Fer servir aquesta llista</button>
+  </div>
+  <div class="box">
+    <h2>Cançons carregades: <span id="count">0</span></h2>
+    <ol id="song-list"></ol>
+  </div>
+</section>
+
+<section id="cards">
+  <div class="box noprint">
+    <label>Títol del cartró <input id="title" value="Bingo musical"></label>
+    <label>Quantitat <input id="n" type="number" min="1" max="200" value="20"></label>
+    <label>Mida <select id="size"><option value="3">3 × 3</option><option value="4" selected>4 × 4</option><option value="5">5 × 5 (centre lliure)</option></select></label>
+    <button id="make" class="primary">Generar cartrons</button>
+    <button id="print">Imprimir / PDF</button>
+  </div>
+  <div id="sheet"></div>
+</section>
+
+<section id="play" class="noprint">
+  <div class="box center">
+    <p id="progress"></p>
+    <div id="now">Prem "Següent cançó" per començar</div>
+    <button id="next" class="primary">Següent cançó</button>
+    <button id="reveal">Mostrar títol</button>
+    <button id="pause">Pausa</button>
+    <div>
+      <label>Dispositiu <select id="device"><option value="">El que estigui actiu</option></select></label>
+      <label class="inline"><input type="checkbox" id="random-start"> Començar a mitja cançó</label>
+    </div>
+  </div>
+  <div class="box">
+    <h2>Comprovar un cartró</h2>
+    <label>Número <input id="check-n" type="number" min="1"></label>
+    <button id="check">Comprovar</button>
+    <p id="verdict"></p>
+    <div id="check-grid"></div>
+  </div>
+  <div class="box">
+    <h2>Ja han sonat</h2>
+    <ol id="history"></ol>
+    <button id="reset">Nova partida (mateixos cartrons)</button>
+  </div>
+</section>
+</main>
+
+<script src="logica.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
