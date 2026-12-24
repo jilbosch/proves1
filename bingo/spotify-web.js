@@ -104,7 +104,19 @@ const deviceQuery = () => $('device').value ? '?device_id=' + encodeURIComponent
 async function play(song) {
   if (!tokens()) return;
   const start = $('random-start').checked ? Math.floor((song.ms || 0) * (0.2 + Math.random() * 0.3)) : 0;
-  await api('/me/player/play' + deviceQuery(), 'PUT', { uris: [song.uri], position_ms: start });
+  const body = { uris: [song.uri], position_ms: start };
+  try {
+    await api('/me/player/play' + deviceQuery(), 'PUT', body);
+  } catch (e) {
+    if (!e.message.includes('dispositiu actiu')) throw e;
+    // Cap aparell actiu: en busquem un d'obert (millor el mòbil) i ho tornem a provar.
+    const { devices } = await api('/me/player/devices');
+    const d = devices.find(x => x.type === 'Smartphone') || devices[0];
+    if (!d) throw e;
+    await api('/me/player/play?device_id=' + encodeURIComponent(d.id), 'PUT', body);
+    await loadDevices();
+    $('device').value = d.id;
+  }
 }
 
 const pause = () => api('/me/player/pause' + deviceQuery(), 'PUT');
